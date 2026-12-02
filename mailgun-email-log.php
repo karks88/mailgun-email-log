@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Mailgun Email Log
  * Description: Add-on for the official Mailgun plugin (required). Keeps a permanent log of every email it sends, with delivery, open and click status pulled from Mailgun's Events API (Mailgun itself only keeps a few days of logs).
- * Version: 1.0.1
+ * Version: 1.0.2
  * Author: Eric Karkovack
  * Author URI: https://karks.com
  * Text Domain: mailgun-email-log
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MGLOG_VERSION', '1.0.1' );
+define( 'MGLOG_VERSION', '1.0.2' );
 define( 'MGLOG_DB_VERSION', '1.0.0' );
 define( 'MGLOG_PLUGIN_FILE', __FILE__ );
 define( 'MGLOG_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
@@ -26,6 +26,7 @@ define( 'MGLOG_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 // None of these reference a Mailgun plugin symbol at load time, so they're
 // safe to include before the Mailgun plugin's own main file has loaded.
 require_once MGLOG_PLUGIN_DIR . 'includes/class-mglog-db.php';
+require_once MGLOG_PLUGIN_DIR . 'includes/class-mglog-key.php';
 require_once MGLOG_PLUGIN_DIR . 'includes/class-mglog-capture.php';
 require_once MGLOG_PLUGIN_DIR . 'includes/class-mglog-poller.php';
 require_once MGLOG_PLUGIN_DIR . 'includes/class-mglog-admin.php';

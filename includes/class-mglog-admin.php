@@ -158,6 +158,16 @@ class MGLog_Admin {
 		$days = isset( $_POST['mglog_retention_days'] ) ? absint( wp_unslash( $_POST['mglog_retention_days'] ) ) : 0;
 		update_option( 'mglog_retention_days', $days, false );
 
+		// The key field is write-only: blank means "keep the saved key".
+		if ( ! MGLog_Key::from_constant() ) {
+			if ( ! empty( $_POST['mglog_api_key_remove'] ) ) {
+				MGLog_Key::delete();
+			} elseif ( isset( $_POST['mglog_api_key'] ) ) {
+				// Mailgun keys are letters, digits and dashes; drop anything else (stray spaces etc.).
+				MGLog_Key::save( preg_replace( '/[^A-Za-z0-9_-]/', '', wp_unslash( $_POST['mglog_api_key'] ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized by the character whitelist.
+			}
+		}
+
 		wp_safe_redirect( add_query_arg( 'mglog_notice', 'saved', self::page_url() ) );
 		exit;
 	}
@@ -283,6 +293,10 @@ class MGLog_Admin {
 			<?php wp_nonce_field( 'mglog_save_settings' ); ?>
 			<table class="form-table" role="presentation">
 				<tr>
+					<th scope="row"><label for="mglog_api_key"><?php esc_html_e( 'API key for reading events', 'mailgun-email-log' ); ?></label></th>
+					<td><?php self::render_api_key_field(); ?></td>
+				</tr>
+				<tr>
 					<th scope="row"><label for="mglog_retention_days"><?php esc_html_e( 'Keep log entries for', 'mailgun-email-log' ); ?></label></th>
 					<td>
 						<input type="number" min="0" step="1" class="small-text" id="mglog_retention_days" name="mglog_retention_days" value="<?php echo esc_attr( absint( get_option( 'mglog_retention_days', 0 ) ) ); ?>">
@@ -293,6 +307,48 @@ class MGLog_Admin {
 			</table>
 			<?php submit_button( __( 'Save settings', 'mailgun-email-log' ) ); ?>
 		</form>
+		<?php
+	}
+
+	/**
+	 * Write-only key field: the saved key is never echoed back, only its
+	 * last 4 characters.
+	 */
+	private static function render_api_key_field() {
+		if ( MGLog_Key::from_constant() ) {
+			echo '<p>';
+			/* translators: %s: last 4 characters of the key */
+			printf( esc_html__( 'Set by the MGLOG_APIKEY constant in wp-config.php (ending in %s).', 'mailgun-email-log' ), '<code>' . esc_html( MGLog_Key::hint() ) . '</code>' );
+			echo '</p>';
+			return;
+		}
+
+		$saved = MGLog_Key::is_saved();
+		?>
+		<input type="password" class="regular-text" id="mglog_api_key" name="mglog_api_key" value="" autocomplete="new-password" spellcheck="false"
+			placeholder="<?php echo esc_attr( $saved ? __( 'Leave blank to keep the saved key', 'mailgun-email-log' ) : __( 'Optional', 'mailgun-email-log' ) ); ?>">
+		<?php if ( $saved && MGLog_Key::is_unreadable() ) : ?>
+			<p class="mglog-warning"><?php esc_html_e( 'The saved key can’t be decrypted (the site’s security salts probably changed). Enter it again.', 'mailgun-email-log' ); ?></p>
+		<?php elseif ( $saved ) : ?>
+			<p>
+				<?php
+				/* translators: %s: last 4 characters of the key */
+				printf( esc_html__( 'A key ending in %s is saved (encrypted).', 'mailgun-email-log' ), '<code>' . esc_html( MGLog_Key::hint() ) . '</code>' );
+				?>
+				<label><input type="checkbox" name="mglog_api_key_remove" value="1"> <?php esc_html_e( 'Remove it', 'mailgun-email-log' ); ?></label>
+			</p>
+		<?php endif; ?>
+		<p class="description">
+			<?php
+			if ( MGLog_Poller::mailgun_has_api_key() ) {
+				esc_html_e( 'Not needed: the key from Settings → Mailgun is used. Enter one here only if that key can’t read events (e.g. it’s a domain sending key).', 'mailgun-email-log' );
+			} else {
+				esc_html_e( 'Required to sync statuses: the Mailgun plugin has no API key (it’s sending via SMTP).', 'mailgun-email-log' );
+			}
+			echo ' ';
+			esc_html_e( 'Use a Mailgun account API key. A key entered here overrides the Mailgun plugin’s key for reading events only. Most secure: put define( \'MGLOG_APIKEY\', \'…\' ); in wp-config.php instead, which keeps it out of the database.', 'mailgun-email-log' );
+			?>
+		</p>
 		<?php
 	}
 

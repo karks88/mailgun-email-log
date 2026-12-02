@@ -62,6 +62,10 @@ class MGLog_Poller {
 	 * Mailgun credentials, resolved the same way the Mailgun plugin does
 	 * (wp-config constants win over its settings page).
 	 *
+	 * The API key is the exception: this plugin's own key, when set, wins.
+	 * The Mailgun plugin hides its key field in SMTP mode, and the key it
+	 * sends with may be a domain sending key, which can't read events.
+	 *
 	 * @return array|WP_Error
 	 */
 	public static function config() {
@@ -69,11 +73,21 @@ class MGLog_Poller {
 		$options = is_array( $options ) ? $options : array();
 
 		$region  = ( defined( 'MAILGUN_REGION' ) && MAILGUN_REGION ) ? MAILGUN_REGION : ( isset( $options['region'] ) ? $options['region'] : '' );
-		$api_key = ( defined( 'MAILGUN_APIKEY' ) && MAILGUN_APIKEY ) ? MAILGUN_APIKEY : ( isset( $options['apiKey'] ) ? $options['apiKey'] : '' );
 		$domain  = ( defined( 'MAILGUN_DOMAIN' ) && MAILGUN_DOMAIN ) ? MAILGUN_DOMAIN : ( isset( $options['domain'] ) ? $options['domain'] : '' );
+		if ( MGLog_Key::is_unreadable() ) {
+			return new WP_Error( 'mglog_key_unreadable', __( 'The saved Mailgun API key can’t be decrypted, probably because the site’s security salts changed. Enter the key again under Settings on this page.', 'mailgun-email-log' ) );
+		}
 
-		if ( empty( $api_key ) || empty( $domain ) ) {
-			return new WP_Error( 'mglog_no_config', __( 'The Mailgun API key or domain isn’t set in Settings → Mailgun. Reading events needs an API key, even in SMTP mode.', 'mailgun-email-log' ) );
+		$api_key = MGLog_Key::get();
+		if ( '' === $api_key ) {
+			$api_key = ( defined( 'MAILGUN_APIKEY' ) && MAILGUN_APIKEY ) ? MAILGUN_APIKEY : ( isset( $options['apiKey'] ) ? $options['apiKey'] : '' );
+		}
+
+		if ( empty( $domain ) ) {
+			return new WP_Error( 'mglog_no_config', __( 'The Mailgun domain isn’t set in Settings → Mailgun.', 'mailgun-email-log' ) );
+		}
+		if ( empty( $api_key ) ) {
+			return new WP_Error( 'mglog_no_config', __( 'No Mailgun API key is available for reading events. Enter one under Settings on this page (needed when the Mailgun plugin sends via SMTP).', 'mailgun-email-log' ) );
 		}
 
 		return array(
@@ -81,6 +95,17 @@ class MGLog_Poller {
 			'domain'   => $domain,
 			'endpoint' => 'eu' === $region ? 'https://api.eu.mailgun.net/v3/' : 'https://api.mailgun.net/v3/',
 		);
+	}
+
+	/**
+	 * Does the Mailgun plugin itself supply an API key?
+	 */
+	public static function mailgun_has_api_key() {
+		if ( defined( 'MAILGUN_APIKEY' ) && MAILGUN_APIKEY ) {
+			return true;
+		}
+		$options = get_option( 'mailgun' );
+		return is_array( $options ) && ! empty( $options['apiKey'] );
 	}
 
 	/**
@@ -151,6 +176,9 @@ class MGLog_Poller {
 				$detail = is_array( $data ) && ! empty( $data['message'] ) ? $data['message'] : wp_remote_retrieve_response_message( $response );
 				/* translators: 1: HTTP status code, 2: error message from Mailgun */
 				$error = sprintf( __( 'Mailgun returned HTTP %1$d: %2$s', 'mailgun-email-log' ), $code, $detail );
+				if ( 401 === $code || 403 === $code ) {
+					$error .= ' ' . __( 'Reading events needs an account API key; domain sending keys only work for sending. You can enter a separate key under Settings on this page.', 'mailgun-email-log' );
+				}
 				break;
 			}
 

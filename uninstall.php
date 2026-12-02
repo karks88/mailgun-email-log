@@ -14,7 +14,7 @@ global $wpdb;
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Dropping our own tables.
 $wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i, %i', $wpdb->prefix . 'mglog_events', $wpdb->prefix . 'mglog_messages' ) );
 
-foreach ( array( 'mglog_db_version', 'mglog_cursor', 'mglog_last_sync', 'mglog_retention_days' ) as $mglog_option ) {
+foreach ( array( 'mglog_db_version', 'mglog_cursor', 'mglog_last_sync', 'mglog_retention_days', 'mglog_api_key' ) as $mglog_option ) {
 	delete_option( $mglog_option );
 }
 
