@@ -1,0 +1,127 @@
+.mglog-sync {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 16px;
+	margin: 12px 0;
+}
+
+.mglog-sync p {
+	margin: 0;
+}
+
+.mglog .column-created_at {
+	width: 170px;
+}
+
+.mglog .column-status {
+	width: 190px;
+}
+
+.mglog .column-open_count,
+.mglog .column-click_count {
+	width: 70px;
+}
+
+.mglog-status,
+.mglog-event {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 10px;
+	font-size: 12px;
+	line-height: 1.6;
+	white-space: nowrap;
+	background: #f0f0f1;
+	color: #50575e;
+}
+
+.mglog-status--delivered,
+.mglog-event--delivered {
+	background: #e5f0fa;
+	color: #135e96;
+}
+
+.mglog-status--opened,
+.mglog-status--clicked,
+.mglog-event--opened,
+.mglog-event--clicked {
+	background: #e6f4ea;
+	color: #00632f;
+}
+
+.mglog-status--deferred {
+	background: #fcf3e3;
+	color: #8a5300;
+}
+
+.mglog-status--failed,
+.mglog-status--send_error,
+.mglog-status--complained,
+.mglog-event--failed,
+.mglog-event--rejected,
+.mglog-event--complained {
+	background: #fcebec;
+	color: #b32d2e;
+}
+
+.mglog-status--fallback,
+.mglog-status--unsubscribed {
+	background: #f6f0fa;
+	color: #5b3a87;
+}
+
+.mglog-warning {
+	display: block;
+	margin-top: 2px;
+	font-size: 12px;
+	color: #b32d2e;
+}
+
+.mglog-detail {
+	max-width: 900px;
+}
+
+.mglog-detail th {
+	width: 180px;
+	font-weight: 600;
+}
+
+/* Dashboard widget */
+.mglog-widget {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.mglog-widget td {
+	padding: 8px 0;
+	border-bottom: 1px solid #f0f0f1;
+	vertical-align: top;
+}
+
+.mglog-widget__email {
+	overflow-wrap: anywhere;
+}
+
+.mglog-widget__meta {
+	display: block;
+	font-size: 12px;
+	color: #646970;
+}
+
+.mglog-widget td.mglog-widget__status {
+	padding-left: 12px;
+	text-align: right;
+	white-space: nowrap;
+}
+
+.mglog-widget__status .mglog-warning {
+	white-space: normal;
+}
+
+.mglog-widget__footer {
+	display: flex;
+	justify-content: space-between;
+	gap: 8px;
+	margin: 12px 0 0;
+	color: #646970;
+}
