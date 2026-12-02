@@ -3,26 +3,43 @@ Contributors: karks
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Keeps a permanent log of emails sent through the Mailgun plugin, with delivered / opened / clicked / failed status.
+An add-on for the official Mailgun plugin: keeps a permanent log of the emails it sends, with delivered, opened, clicked and failed status.
 
 == Description ==
 
-Mailgun keeps only a few days of event logs. This plugin records every email sent through the Mailgun plugin (API or SMTP mode) in your own database, and every 15 minutes pulls delivery, open, click, failure, unsubscribe and spam-complaint events from Mailgun's Events API.
+**Requires the official Mailgun for WordPress plugin:** https://wordpress.org/plugins/mailgun/
 
-* Tools → Mailgun Log lists every email with its current status, open and click counts, plus search and filters.
+This is an add-on, not a mailer. It doesn't send email or connect to Mailgun by itself. It logs the emails the Mailgun plugin sends and reads your Mailgun API key, domain and region from that plugin's settings (Settings → Mailgun) or its `MAILGUN_*` wp-config constants. WordPress won't let you activate this plugin unless the Mailgun plugin is installed and active.
+
+Mailgun keeps only a few days of event logs. This plugin records every email sent through the Mailgun plugin (API or SMTP mode) in your own database. Every 15 minutes it pulls delivery, open, click, failure, unsubscribe and spam-complaint events from Mailgun's Events API.
+
+* Tools → Mailgun Log lists every email with its current status and open/click counts, with search and filters.
 * Click a subject to see that email's full Mailgun event timeline.
+* A dashboard widget shows the 10 most recent emails and their status (it can be hidden in Screen Options).
 * "Sync now" pulls events immediately.
 * Optional retention period (default: keep forever).
 
 Events are matched with a Mailgun custom variable (`mglog_id`) added to each outgoing message. Mailgun only reports opens and clicks when tracking is turned on in Settings → Mailgun or on the Mailgun domain.
 
-Status sync is polling only (no webhooks), so it also works on local and development sites.
+Status sync uses polling only (no webhooks), so it also works on local and development sites.
+
+== Installation ==
+
+1. Install, activate and configure the official Mailgun plugin (https://wordpress.org/plugins/mailgun/). Reading events needs a Mailgun API key, even if you send in SMTP mode.
+2. Upload and activate Mailgun Email Log.
+3. Send an email. It appears under Tools → Mailgun Log, and its status updates as Mailgun reports events.
+
+Only emails sent after activation are logged.
 
 == Changelog ==
+
+= 1.0.1 =
+* Readme and plugin description now make clear that the official Mailgun plugin is required.
+* Readme: added an Installation section and documented the dashboard widget.
 
 = 1.0.0 =
 * Initial release.
