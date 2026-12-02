@@ -1,0 +1,37 @@
+name: Build and Release Plugin ZIP
+
+# Triggered by pushing a tag like v1.0.0. Builds the release zip so its
+# top-level folder is always named "mailgun-email-log" -- unlike GitHub's
+# own auto-generated "Source code (zip)" asset, which wraps the archive in a
+# folder named "mailgun-email-log-<tag>" that changes every release,
+# breaking in-place updates when the zip is re-uploaded via wp-admin.
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Stage plugin files into a mailgun-email-log/ folder
+        run: |
+          mkdir -p build/mailgun-email-log
+          rsync -a --exclude-from='.distignore' --exclude='build' ./ build/mailgun-email-log/
+
+      - name: Zip the staged folder
+        run: |
+          cd build
+          zip -r ../mailgun-email-log.zip mailgun-email-log
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: mailgun-email-log.zip
+          generate_release_notes: true
